@@ -4,11 +4,35 @@ An application project for learning and building with Kubernetes.
 
 ## CockroachDB exercise
 
-Start your local Minikube cluster, then run the deployment script from the
-repository root:
+With Docker, Minikube, and `kubectl` installed, run from the repository root:
 
 ```sh
-minikube start
+./scripts/start-cockroachdb.sh
+```
+
+On macOS, the script starts Docker Desktop if needed. It brings up the
+`minikube` profile with the Docker driver, applies the CockroachDB manifests,
+checks SQL login, and forwards the web console to
+[https://localhost:8080](https://localhost:8080). Sign in with `cock` / `cockroach`.
+The local certificate may trigger a browser warning. Press **Ctrl+C** to close
+the port forward. Minikube and CockroachDB keep running.
+
+If the database is already up, start just the console forward. Set
+`CONSOLE_PORT` if port 8080 is in use:
+
+```sh
+./scripts/cockroachdb-console.sh
+# Or use a different local port:
+CONSOLE_PORT=18080 ./scripts/cockroachdb-console.sh
+```
+
+To stop the local cluster, use `minikube stop -p minikube`. Restart it with the
+startup script so Minikube can refresh the Kubernetes API address in kubeconfig.
+
+For deployment only, without the console:
+
+```sh
+minikube start -p minikube --driver=docker
 ./scripts/deploy-cockroachdb.sh
 ```
 
